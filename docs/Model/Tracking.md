@@ -1,5 +1,11 @@
 # Tracking
 
+Search events with `created >= 1798758000` (2027-01-01 Europe/Berlin) require
+`searchId` in the receiver API. It is optional for historical events and
+Request/Investigation events. Use 1–64 ASCII characters: letters, digits, `.`,
+`_`, `:`, `-`, beginning with a letter or digit. All notifications of a search
+share the same ID and timestamp, including retries.
+
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
@@ -12,6 +18,7 @@ Name | Type | Description | Notes
 **userAgent** | **string** |  | 
 **platform** | **string** |  | 
 **docDatabase** | **string** |  | [optional] 
+**searchId** | **string** | Shared ID of one executed search, reused across product notifications and retries. New searches get new IDs; not a session ID or a 30-second query hash. | [optional]
 **trackingEvent** | **string** |  | 
 **documentId** | **string** |  | [optional] 
 **parentId** | **string** |  | [optional] 

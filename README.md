@@ -40,6 +40,19 @@ Download the files and include `autoload.php`:
     require_once('/path/to/OpenAPIClient-php/vendor/autoload.php');
 ```
 
+## Search identity support (1.2.0)
+
+`Tracking::setSearchId()` carries the identity of one executed search. Use the
+same random ID and `created` timestamp for its product/platform notifications
+and retries. A new search gets a new ID, even in the same session within 30
+seconds. The receiver counts identified searches in the report layer; raw
+notifications remain stored. See [Tracking](docs/Model/Tracking.md) for the
+accepted format and the receiver's 2027 requirement.
+
+This addition does not change `sessionId` or Request/Investigation events.
+Deploy the receiver's nullable SQL column and `search_id` keyword mapping before
+using this feature in a sender.
+
 ## Tests
 
 To run the unit tests:

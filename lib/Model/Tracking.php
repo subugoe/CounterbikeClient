@@ -69,6 +69,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         'platform' => 'string',
         'docDatabase' => 'string',
         'trackingEvent' => 'string',
+        'searchId' => 'string',
         'documentId' => 'string',
         'parentId' => 'string',
         'documentUrl' => 'string',
@@ -113,6 +114,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         'platform' => null,
         'docDatabase' => null,
         'trackingEvent' => null,
+        'searchId' => null,
         'documentId' => null,
         'parentId' => null,
         'documentUrl' => null,
@@ -158,6 +160,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         'platform' => 'platform',
         'docDatabase' => 'docDatabase',
         'trackingEvent' => 'trackingEvent',
+        'searchId' => 'searchId',
         'documentId' => 'documentId',
         'parentId' => 'parentId',
         'documentUrl' => 'documentUrl',
@@ -202,6 +205,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         'platform' => 'setPlatform',
         'docDatabase' => 'setDocDatabase',
         'trackingEvent' => 'setTrackingEvent',
+        'searchId' => 'setSearchId',
         'documentId' => 'setDocumentId',
         'parentId' => 'setParentId',
         'documentUrl' => 'setDocumentUrl',
@@ -246,6 +250,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         'platform' => 'getPlatform',
         'docDatabase' => 'getDocDatabase',
         'trackingEvent' => 'getTrackingEvent',
+        'searchId' => 'getSearchId',
         'documentId' => 'getDocumentId',
         'parentId' => 'getParentId',
         'documentUrl' => 'getDocumentUrl',
@@ -299,6 +304,7 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
         $this->container['platform'] = isset($data['platform']) ? $data['platform'] : null;
         $this->container['docDatabase'] = isset($data['docDatabase']) ? $data['docDatabase'] : null;
         $this->container['trackingEvent'] = isset($data['trackingEvent']) ? $data['trackingEvent'] : null;
+        $this->container['searchId'] = $data['searchId'] ?? null;
         $this->container['documentId'] = isset($data['documentId']) ? $data['documentId'] : null;
         $this->container['parentId'] = isset($data['parentId']) ? $data['parentId'] : null;
         $this->container['documentUrl'] = isset($data['documentUrl']) ? $data['documentUrl'] : null;
@@ -395,6 +401,11 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
     public function listInvalidProperties(): array
     {
         $invalidProperties = [];
+        if ($this->container['searchId'] !== null && (!is_string($this->container['searchId'])
+            || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\z/D', $this->container['searchId']))) {
+            $invalidProperties[] = "'searchId' must contain 1–64 ASCII identifier characters";
+        }
+
 
         if (null === $this->container['userAgent']) {
             $invalidProperties[] = "'userAgent' can't be null";
@@ -424,6 +435,21 @@ class Tracking implements \Stringable, ModelInterface, \ArrayAccess
     public function valid(): bool
     {
         return [] === $this->listInvalidProperties();
+    }
+
+    /** Shared identity of one search; null keeps legacy notifications compatible. */
+    public function getSearchId(): ?string
+    {
+        return $this->container['searchId'];
+    }
+
+    public function setSearchId(?string $searchId): static
+    {
+        if ($searchId !== null && !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\z/D', $searchId)) {
+            throw new \InvalidArgumentException('searchId must contain 1–64 ASCII identifier characters.');
+        }
+        $this->container['searchId'] = $searchId;
+        return $this;
     }
 
     /**
